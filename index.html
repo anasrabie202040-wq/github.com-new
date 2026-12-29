@@ -120,6 +120,7 @@ nav button.on{background:linear-gradient(160deg,#12936b,#08503b);color:#fff}
  <div class="card">
   <div id="order" class="mute" style="margin-top:6px"></div>
  </div>
+ <div class="card"><button id="zero" style="width:100%;border-color:var(--no);color:var(--no);font-weight:800">🔄 تصفير البرنامج والبدء من جديد</button><div id="zmsg" class="mute">يمسح من هذا الهاتف: النتائج، وعلامات الكلمات المستخدمة، واسم المتسابق، ودرجة التدريب.</div></div>
 </section>
 
 <section data-v="work">
@@ -307,6 +308,8 @@ $('tsay').onclick=()=>say(tword().w,.85);$('tslow').onclick=()=>say(tword().w,.5
 $('tchk').onclick=tcheck;$('tin').onkeydown=e=>{if(e.key==='Enter')tcheck()};
 $('tnext').onclick=()=>{if(TR.i<TR.list.length)TR.i++;tshow();const p=tword();if(p)say(p.w,.85)};
 $('tord').onchange=()=>tstart();$('tfrom').onchange=()=>tstart();$('trev').onclick=()=>tstart(true);
+let zarm=0;$('zero').onclick=()=>{const b=$('zero'),t='🔄 تصفير البرنامج والبدء من جديد';if(!zarm){zarm=1;b.textContent='⚠️ اضغط مرة أخرى للتأكيد';setTimeout(()=>{zarm=0;b.textContent=t},4000);return}zarm=0;b.textContent=t;
+ const now=Date.now();S.res=[];S.used={};S.ureset={};for(const g of['4','5','6'])for(const l of['O','A','X'])S.ureset[g+l]=now;S.nm='';S.n='';fresh();$('warn').textContent='';$('warn').className='';$('pq').value='';$('q').value='';$('media').textContent='';TR={key:'',i:0,list:[],ok:0,n:0,wrong:[],rev:false,done:false};save();render();$('zmsg').textContent='تم التصفير ✔ ابدأ من جديد.'};
 $('entt').onclick=()=>{$('enter').onclick();go('train')};
 (async()=>{const c=window.claude;if(!c){$('sync').textContent='نسخة بدون إنترنت: كل هاتف يعمل وحده، والـ Recorder يُدخل أصوات الحكام.';return}
  c.use('downloads').then(d=>dl=d);
