@@ -120,6 +120,9 @@ nav button.on{background:linear-gradient(160deg,#12936b,#08503b);color:#fff}
  <div class="card">
   <div id="order" class="mute" style="margin-top:6px"></div>
  </div>
+ <div class="card" id="link" dir="rtl"><b>🔗 ربط موبيلات اللجنة</b><div class="mute">للجنة التحكيم فقط، ويحتاج إنترنت. نفس الرمز على كل الموبيلات.</div>
+  <input id="rcode" inputmode="numeric" maxlength="6" placeholder="رمز اللجنة (٦ أرقام)" autocomplete="off">
+  <div class="row"><button id="rjoin" class="pri">اتصال</button><button id="rnew">➕ رمز جديد</button><button id="rshare" class="pri">📤 شارك الرمز</button><button id="rleave">فصل</button></div><div id="rstat" class="mute"></div></div>
  <div class="card"><button id="zero" style="width:100%;border-color:var(--no);color:var(--no);font-weight:800">🔄 تصفير البرنامج والبدء من جديد</button><div id="zmsg" class="mute">يمسح من هذا الهاتف: النتائج، وعلامات الكلمات المستخدمة، واسم المتسابق، ودرجة التدريب.</div></div>
 </section>
 
@@ -128,7 +131,7 @@ nav button.on{background:linear-gradient(160deg,#12936b,#08503b);color:#fff}
   <div class="row"><button id="rand">🎲 اختيار عشوائي</button></div><div id="warn"></div><div id="uinfo" class="mute"></div>
   <input id="pq" dir="auto" placeholder="ابحث بالكلمة أو الرقم" autocomplete="off" autocapitalize="none"><div id="plist"></div><button id="ureset" style="width:100%;margin-top:8px">↺ مسح علامات الكلمات المستخدمة</button></div>
  <div class="card"><div class="row"><b id="rname" style="font-size:19px"></b><span class="mute" id="ctx" style="text-align:right"></span></div>
-  <label>اسم المتسابق / رقمه</label><input id="nm" autocomplete="off">
+  <label>رقم جلوس المتسابق (بدون أسماء)</label><input id="nm" autocomplete="off">
   <div class="row"><div><label>رقم الكلمة أو الكلمة</label><input id="fn" dir="auto" autocomplete="off" autocapitalize="none"></div><button id="go" class="pri" style="flex:0 0 auto">🔎</button></div>
   <div id="word"></div>
  </div>
@@ -240,10 +243,10 @@ $('enter').onclick=()=>{try{sessionStorage.setItem('in','1')}catch(e){}$('cover'
 for(const k of['gr','lv','sc','nm'])$(k).oninput=()=>{S[k]=$(k).value;if(k==='gr'||k==='lv'){fitLv();S.n='';fresh();$('warn').textContent='';$('warn').className=''}save();if(k!=='nm')render()};
 $('go').onclick=()=>{const p=find($('fn').value);fresh();S.n=p?p.n:$('fn').value.trim();save();render()};
 $('fn').onkeydown=e=>{if(e.key==='Enter')$('go').click()};$('q').oninput=list;
-const write=async(path,data,msg)=>{try{await db.doc(path).set(data);return true}catch(e){$(msg).textContent='لم يُرسل. اطلب من صاحب البرنامج صلاحية التفاعل (can interact).';return false}};
+const write=async(path,data,msg)=>{try{await db.doc(path).set(data);return true}catch(e){$(msg).textContent='⚠️ لم يتأكد الإرسال. راجع الإنترنت وحاول مرة أخرى.';return false}};
 async function sendWord(p){fresh();mark(p.n);S.n=p.n;S.turn=Date.now().toString(36);save();render();
  if(!db){$('sent').textContent='📣 أبلغ اللجنة برقم الكلمة: '+p.n;return}
- if(await write('game/turn',{id:S.turn,gr:S.gr,lv:S.lv,n:p.n,nm:S.nm},'sent'))$('sent').textContent='ظهرت الكلمة عند اللجنة ✔'}
+ if(await write('game/turn',{id:S.turn,gr:S.gr,lv:S.lv,sc:S.sc,n:p.n,nm:S.nm},'sent'))$('sent').textContent='ظهرت الكلمة عند اللجنة ✔'}
 $('send').onclick=()=>{const p=cur();if(p)sendWord(p)};
 const ukey=()=>S.gr+S.lv;
 const usedSet=()=>{const u=new Set((S.used||{})[ukey()]||[]),from=(S.ureset||{})[ukey()]||0;(db?shared:S.res).forEach(x=>{if(x.gr===S.gr&&x.lv===S.lv&&x.at>from)u.add(String(x.n))});return u};
@@ -262,7 +265,7 @@ $('vy').onclick=()=>vote(true);$('vn').onclick=()=>vote(false);
 $('save').onclick=async()=>{const p=cur(),o=turnVotes(),f=decision(o);if(!p||f==null){$('final').textContent='يلزم صوتان متفقان';return}
  mark(p.n);
  const x={nm:S.nm.trim()||'متسابق',gr:S.gr,lv:S.lv,n:p.n,w:p.w,ok:f,v:['J1','J2','J3'].map(r=>o[r]==null?'–':o[r]?'✔':'✘').join(' '),at:Date.now()};
- if(db){try{await db.doc('results/'+(S.turn||Date.now().toString(36))).set(x)}catch(e){$('final').textContent='لم تُحفظ: لا توجد صلاحية';return}}else S.res.push(x);
+ if(db){try{await db.doc('results/'+(S.turn||Date.now().toString(36))).set(x)}catch(e){$('final').textContent='⚠️ لم يتأكد الحفظ. راجع الإنترنت واضغط حفظ مرة أخرى.';return}}else S.res.push(x);
  S.n='';fresh();save();render();alertBox('تم حفظ النتيجة ✔')};
 const NAMES={ay:'a',eh:'a',bee:'b',be:'b',see:'c',sea:'c',dee:'d',ee:'e',ef:'f',eff:'f',gee:'g',aitch:'h',age:'h',eye:'i',jay:'j',kay:'k',okay:'k',el:'l',ell:'l',em:'m',en:'n',and:'n',oh:'o',pee:'p',pea:'p',cue:'q',queue:'q',are:'r',ar:'r',es:'s',ess:'s',tee:'t',tea:'t',you:'u',vee:'v',ex:'x',why:'y',zee:'z',zed:'z'};
 function letters(t){const k=t.toLowerCase().replace(/double[ -]?(u|you)\b/g,'w').split(/[^a-z]+/).filter(Boolean);let o='',dbl=false;for(const w of k){if(w==='double'){dbl=true;continue}const c=w.length===1?w:NAMES[w];if(c){o+=dbl?c+c:c;dbl=false}}return o}
@@ -320,21 +323,52 @@ $('tchk').onclick=tcheck;$('tin').onkeydown=e=>{if(e.key==='Enter')tcheck()};
 $('tnext').onclick=()=>{if(TR.i<TR.list.length)TR.i++;tshow();const p=tword();if(p)say(p.s,.85)};
 $('tord').onchange=()=>tstart();$('tfrom').onchange=()=>tstart();$('trev').onclick=()=>tstart(true);
 let zarm=0;$('zero').onclick=()=>{const b=$('zero'),t='🔄 تصفير البرنامج والبدء من جديد';if(!zarm){zarm=1;b.textContent='⚠️ اضغط مرة أخرى للتأكيد';setTimeout(()=>{zarm=0;b.textContent=t},4000);return}zarm=0;b.textContent=t;
+ leaveRoom(false);$('rstat').textContent='';$('rcode').value='';
  const now=Date.now();S.res=[];S.used={};S.ureset={};for(const g in W)for(const l in W[g])S.ureset[g+l]=now;S.nm='';S.n='';fresh();$('warn').textContent='';$('warn').className='';$('pq').value='';$('q').value='';$('media').textContent='';TR={key:'',i:0,list:[],ok:0,n:0,wrong:[],rev:false,done:false};save();render();$('zmsg').textContent='تم التصفير ✔ ابدأ من جديد.'};
 $('entt').onclick=()=>{$('enter').onclick();go('train')};
-(async()=>{const c=window.claude;if(!c){$('sync').textContent='نسخة بدون إنترنت: كل هاتف يعمل وحده، والـ Recorder يُدخل أصوات الحكام.';return}
+(async()=>{const c=window.claude;if(!c){return}
  c.use('downloads').then(d=>dl=d);
  c.use('sample').then(async sm=>{const lim=sm&&await sm.limits().catch(()=>null);if(!lim||!lim.images)return;$('sheet').hidden=!(S.role==='R');sheetOk=true;
   $('shb').onclick=()=>$('shf').click();$('shf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const M=$('shm');M.textContent='جارٍ القراءة…';const P=pool(S.gr,S.lv);
    try{const r=await sm.json('Handwritten sheet from a spelling bee recorder: one per line, the word number then exactly the letters the pupil spelled. Transcribe letter by letter EXACTLY; never correct mistakes. Skip crossed-out text. Reply with only a JSON array like [{"number":"12","spelled":"becuse"}], number "" if none.',{images:f,cache:false});
     M.textContent='';(Array.isArray(r)?r:[]).forEach(x=>{const t=P.find(p=>p.n===String(x.number))||P.find(p=>norm(p.w)===norm(x.spelled||''));const ok=!!t&&norm(t.w)===norm(x.spelled||'');M.append(el('div','card '+(ok?'ok':'no'),(x.number||'?')+': '+x.spelled+(ok?' ✅':t?' ❌ → '+t.w:' ❓ راجعها')))});
     M.append(el('div','mute','قارن بورقتك فقد يخطئ القارئ.'))}catch(x){M.textContent='تعذرت قراءة الصورة. حاول مرة أخرى.'}}});c.use('assets').then(a=>assets=a);
- const d=await c.use('db');if(!d){$('sync').textContent='غير متصل: سجّل الدخول لمشاركة الأصوات.';return}db=d;$('sync').textContent='🟢 وضع اللجنة المشترك';
- const bad=()=>$('sync').textContent='⚠️ مشكلة في الاتصال. أعد فتح الصفحة.';
- db.doc('game/turn').onSnapshot(s=>{if(!s.exists)return;const t=s.data();if(S.role==='P'||t.id===S.turn||!W[t.gr]||!W[t.gr][t.lv])return;fresh();S.turn=String(t.id);S.gr=String(t.gr);S.lv=t.lv;S.n=String(t.n);S.nm=String(t.nm||'');save();if(!$('app').hidden&&S.role)go('work')},bad);
- db.collection('votes').orderBy('turn','desc').limit(30).onSnapshot(s=>{votes=s.docs.map(x=>x.data());if(S.view==='work'){tally()}},bad);
- db.collection('results').orderBy('at','desc').limit(500).onSnapshot(s=>{shared=s.docs.map(x=>x.data());if(S.view==='results')results()},bad);
 })();
+/* committee sync (Firebase) */
+const FB={apiKey:"AIzaSyCXXqN2y4tLiK9noeZyKIO-lbDSDKgmjpY",authDomain:"spelling-bee-azhar.firebaseapp.com",databaseURL:"https://spelling-bee-azhar-default-rtdb.europe-west1.firebasedatabase.app",projectId:"spelling-bee-azhar",appId:"1:300080106693:web:27e4cdb312c743c54e34ac"};
+const RK=K+'_room';let room='',gen=0,offs=[];
+const msg=t=>$('rstat').textContent=t;
+const script=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>{e.remove();no(new Error('net'))};document.head.append(e)});
+async function loadFB(){const base='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
+ if(!window.firebase)await script(base+'app-compat.js');if(!firebase.auth)await script(base+'auth-compat.js');if(!firebase.database)await script(base+'database-compat.js');
+ if(!firebase.apps.length)firebase.initializeApp(FB);await firebase.auth().signInAnonymously()}
+function adapter(root){const R=p=>firebase.database().ref(root+'/'+p),on=(ref,cb,bad)=>{const f=ref.on('value',cb,bad);offs.push(()=>ref.off('value',f))};
+ return{doc:p=>({set:d=>Promise.race([R(p).set(d),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),8000))]),onSnapshot:(cb,bad)=>on(R(p),s=>cb({exists:s.exists(),data:()=>s.val()}),bad)}),
+  collection:name=>({orderBy:()=>({limit:n=>({onSnapshot:(cb,bad)=>on(R(name).orderByKey().limitToLast(n),s=>{const a=[];s.forEach(c=>{a.push(c.val())});a.reverse();cb({docs:a.map(v=>({data:()=>v}))})},bad)})})})}}
+function roomUI(){$('rjoin').hidden=$('rnew').hidden=!!room;$('rcode').disabled=!!room;$('rleave').hidden=$('rshare').hidden=!room;if(room)$('rcode').value=room}
+function leaveRoom(say_){gen++;offs.forEach(f=>f());offs=[];
+ if(db){const have=new Set(S.res.map(x=>x.at));shared.forEach(x=>{if(!have.has(x.at))S.res.push(x)})}
+ db=null;votes=[];shared=[];room='';try{localStorage.removeItem(RK)}catch(e){}save();roomUI();$('sync').textContent='';if(say_)msg('تم فصل الربط. هذا الهاتف يعمل وحده.')}
+async function joinRoom(code){code=String(code||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'');
+ if(code.length!==6){msg('اكتب رمز اللجنة المكوّن من ٦ أرقام.');return}
+ leaveRoom(false);const my=gen;room=code;roomUI();msg('⏳ جارٍ الاتصال…');try{localStorage.setItem(RK,code)}catch(e){}
+ try{await loadFB()}catch(e){if(my!==gen)return;leaveRoom(false);try{localStorage.setItem(RK,code)}catch(x){}$('rcode').value=code;
+  msg(/operation-not-allowed|admin-restricted/.test(e.code||'')?'⚠️ الدخول المجهول (Anonymous) غير مفعّل في Firebase.':'⚠️ تعذّر الاتصال. تأكد من الإنترنت ثم اضغط «اتصال». ('+(e.code||e.message)+')');return}
+ if(my!==gen)return;db=adapter('rooms/'+CFG.key+'_'+code);if(S.role!=='P'){fresh();S.n=''}
+ const bad=()=>msg('⚠️ رفضت قاعدة البيانات الاتصال. راجع قواعد Firebase.');
+ const info=firebase.database().ref('.info/connected'),f=info.on('value',s=>{const t=s.val()?'🟢 متصل برمز اللجنة '+code:'🟠 في انتظار الإنترنت… (رمز '+code+')';msg(t);$('sync').textContent=t});offs.push(()=>info.off('value',f));
+ db.doc('game/turn').onSnapshot(s=>{if(!s.exists)return;const t=s.data();if(S.role==='P'||t.id===S.turn||!W[t.gr]||!W[t.gr][t.lv])return;fresh();S.turn=String(t.id);if(t.sc)S.sc=t.sc;S.gr=String(t.gr);S.lv=t.lv;S.n=String(t.n);S.nm=String(t.nm||'');save();if(!$('app').hidden){if(S.role)go('work');else render()}},bad);
+ db.collection('votes').orderBy('turn','desc').limit(30).onSnapshot(s=>{votes=s.docs.map(x=>x.data());if(S.view==='work')tally()},bad);
+ db.collection('results').orderBy('at','desc').limit(500).onSnapshot(s=>{shared=s.docs.map(x=>x.data());if(S.view==='results')results();if(S.view==='work')picks()},bad);
+ render()}
+$('rjoin').onclick=()=>joinRoom($('rcode').value);
+$('rnew').onclick=()=>joinRoom(String(100000+Math.floor(Math.random()*900000)));
+$('rleave').onclick=()=>leaveRoom(true);
+$('rshare').onclick=async()=>{const url=location.origin+location.pathname+'?room='+room,text='لجنة تحكيم نحلة الأزهر · '+CFG.ar+'\nرمز اللجنة: '+room+'\n'+url;
+ if(navigator.share){try{await navigator.share({text})}catch(e){}return}window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank')};
+roomUI();
+{const q=new URLSearchParams(location.search).get('room');let r=q;if(q)history.replaceState(null,'',location.pathname);else try{r=localStorage.getItem(RK)}catch(e){}if(r)joinRoom(r)}
+
 render();
 try{if(sessionStorage.getItem('in')){$('cover').hidden=true;$('app').hidden=false}}catch(e){}
 </script><script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script></body></html>
