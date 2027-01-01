@@ -156,7 +156,7 @@ nav button.on{background:linear-gradient(160deg,#12936b,#08503b);color:#fff}
   <div class="row"><div><label>الترتيب</label><select id="tord"><option value="seq">بالترتيب</option><option value="rnd">عشوائي</option></select></div><div><label>ابدأ من رقم</label><input id="tfrom" inputmode="numeric" autocomplete="off"></div></div>
   <div id="tscore" class="mute"></div></div>
  <div class="card"><div id="tnum" class="big"></div>
-  <div class="row"><button id="tsay" class="pri">🔊 الكلمة</button><button id="tslow">🐢 ببطء</button><button id="tsen">💬 في جملة</button><button id="tdef">📖 التعريف</button></div>
+  <div class="row"><button id="tsay" class="pri">🇺🇸 أمريكي</button><button id="tuk" class="pri">🇬🇧 بريطاني</button><button id="tslow">🐢 ببطء</button><button id="tsen">💬 في جملة</button><button id="tdef">📖 التعريف</button></div>
   <input id="tin" class="mono" placeholder="Type the word" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
   <div class="row"><button id="tchk" class="pri">✅ تحقّق</button><button id="tnext">⏭ الكلمة التالية</button></div>
   <div id="tres"></div></div>
@@ -203,12 +203,14 @@ const lname={O:'الأساسية',A:'المستوى الرفيع',X:'القائ�
 const find=v=>{v=String(v||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\+/g,'').trim();if(!v)return null;return pool(S.gr,S.lv).find(p=>p.n===v||(norm(v)&&norm(p.w)===norm(v)))};
 const cur=()=>find(S.n);
 let sheetOk=false,db=null,votes=[],shared=[],dl=null,assets=null;
-function say(t,r){if(t.length>1&&t===t.toUpperCase())t=t.toLowerCase();const y=window.speechSynthesis;if(!y){alertBox('الصوت غير متاح في هذا المتصفح.');return}y.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=r;u.volume=1;const V=y.getVoices(),v=V.find(v=>/^en[-_]US/i.test(v.lang))||V.find(v=>/^en[-_]GB/i.test(v.lang))||V.find(v=>/^en[-_]/i.test(v.lang));if(v)u.voice=v;y.speak(u)}
+function say(t,r,l){l=l||(S.gr==='S3'?'en-GB':'en-US');if(t.length>1&&t===t.toUpperCase())t=t.toLowerCase();const y=window.speechSynthesis;if(!y){alertBox('الصوت غير متاح في هذا المتصفح.');return}y.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=l;u.rate=r;u.volume=1;const V=y.getVoices(),v=V.find(v=>v.lang.replace('_','-').toLowerCase()===l.toLowerCase())||V.find(v=>/^en[-_]/i.test(v.lang));if(v)u.voice=v;y.speak(u)}
 function alertBox(t){$('sync').textContent=t}
 function crop([p,x,y,w,h]){if(h<40){y-=2;h+=5}const[W0,H0]=DIM[p],d=el('div','cell'),i=el('img');d.style.width=w*.6+'px';d.style.aspectRatio=w+' / '+h;i.src=typeof IMG!=='undefined'?'data:image/png;base64,'+IMG[p]:'p/'+p+'.jpg';i.loading='lazy';i.alt='word sheet';i.style.width=W0/w*100+'%';i.style.transform='translate('+-x/W0*100+'%,'+-y/H0*100+'%)';d.append(i);return d}
 function wordBox(){const B=$('word');B.textContent='';const p=cur();if(!p){if(S.n)B.append(el('div','mute','لا توجد كلمة بهذا الرقم أو الاسم في القائمة.'));return}
  B.append(el('div','big mono',p.n+'. '+p.w));
- const r=el('div','row');r.append(btn('🔊 الكلمة',()=>say(p.s,.85)),btn('🐢 ببطء',()=>say(p.s,.3)));if(p.x)r.append(btn('💬 الجملة',()=>say(p.x,.85)),btn('🐢 الجملة ببطء',()=>say(p.x,.4)));B.append(r);
+ for(const [lab,l] of [['🇺🇸 أمريكي','en-US'],['🇬🇧 بريطاني','en-GB']]){const a=el('div','row');a.append(btn(lab,()=>say(p.s,.85,l),'pri'),btn('🐢 '+lab.split(' ')[1]+' ببطء',()=>say(p.s,.3,l)));B.append(a)}
+ const k=el('div','row');k.append(btn('📚 اسمعها في قاموس كامبريدج',()=>window.open('https://dictionary.cambridge.org/dictionary/english/'+encodeURIComponent(p.w.toLowerCase().split('/')[0].trim().replace(/\s+/g,'-')),'_blank')));B.append(k);
+ const r=el('div','row');if(p.x)r.append(btn('💬 الجملة',()=>say(p.x,.85)),btn('🐢 الجملة ببطء',()=>say(p.x,.4)));B.append(r);
  if(p.d){const q=el('div','row');q.append(btn('📖 التعريف',()=>say(p.d,.8)),btn('🐢 التعريف ببطء',()=>say(p.d,.4)));B.append(q)}
  if(p.x)B.append(el('div','mute',p.x));const c=el('div','cells');p.c.filter(x=>x[3]>50&&x[4]>22).forEach(x=>c.append(crop(x)));B.append(c)}
 function tie(){const T=$('tie');T.textContent='';const p=cur();(['K1','K2','1','2'].includes(S.gr)?[['1','السؤال عن ترجمة الكلمة بالعربية'],['2','إعطاء مثال أو جملة تتضمن الكلمة'],['3','الناطق يذكر التعريف بالإنجليزية والطالب يذكر الكلمة']]:[['1','السؤال عن معنى الكلمة بالعربية'],['2','توظيف الكلمة في جملة مفيدة'],['3','بيان تعريف الكلمة بالإنجليزية']]).forEach(([a,b])=>{const l=el('label',null);l.style.cssText='display:flex;gap:8px;font-size:15px;color:inherit;margin:6px 0';const c=el('input');c.type='checkbox';c.style.width='auto';l.append(c,el('span',null,a+'. '+b));T.append(l)});if(!p)T.append(el('div','mute','اختر كلمة ليظهر معناها وتعريفها بالأعلى.'))}
@@ -313,7 +315,7 @@ function tcheck(){const p=tword(),s=norm($('tin').value);if(!p||TR.done)return;c
  const ok=s===norm(p.w);TR.done=true;TR.n++;if(ok){TR.ok++;TR.wrong=TR.wrong.filter(x=>x.n!==p.n)}else if(!TR.wrong.some(x=>x.n===p.n))TR.wrong.push(p);
  const d=el('div','card '+(ok?'ok':'no'));d.append(el('b',null,ok?'✅ أحسنت! إجابة صحيحة':'❌ حاول مرة أخرى في المراجعة'),el('div','big mono',p.w),el('div','mono',norm(p.w).split('').join(' - ')));if(p.x)d.append(el('div','mono',p.x));
  const c=el('div','cells');p.c.filter(x=>x[3]>50&&x[4]>22).forEach(x=>c.append(crop(x)));d.append(c);R.append(d);tstats()}
-$('tsay').onclick=()=>say(tword().s,.85);$('tslow').onclick=()=>say(tword().s,.3);$('tdef').onclick=()=>say(tword().d,.8);$('tsen').onclick=()=>say(tword().x,.8);
+$('tsay').onclick=()=>say(tword().s,.85,'en-US');$('tuk').onclick=()=>say(tword().s,.85,'en-GB');$('tslow').onclick=()=>say(tword().s,.3);$('tdef').onclick=()=>say(tword().d,.8);$('tsen').onclick=()=>say(tword().x,.8);
 $('tchk').onclick=tcheck;$('tin').onkeydown=e=>{if(e.key==='Enter')tcheck()};
 $('tnext').onclick=()=>{if(TR.i<TR.list.length)TR.i++;tshow();const p=tword();if(p)say(p.s,.85)};
 $('tord').onchange=()=>tstart();$('tfrom').onchange=()=>tstart();$('trev').onclick=()=>tstart(true);
