@@ -110,7 +110,7 @@ nav button.on{background:linear-gradient(160deg,#12936b,#08503b);color:#fff}
 <div class="card" id="pick">
   <div class="row"><div><label>الصف</label><select id="gr"></select></div>
   <div><label>قائمة الكلمات</label><select id="lv"><option value="O">📘 الأساسية · O Level</option><option value="A">⭐ المستوى الرفيع · A Level</option><option value="X">➕ القائمة الإضافية</option><option value="G">🌟 Glimpse · ثانوي إسلامي</option></select></div></div>
-  <label>نوع المعهد</label><select id="sc"><option value="reg">عادي</option><option value="mod">نموذجي / خاص</option></select>
+  <label>نوع المعهد</label><select id="sc"><option value="reg">عادي</option><option value="mod">نموذجي / خاص</option></select><div class="mute">⭐ قائمة A Level تظهر عند اختيار «نموذجي / خاص»</div>
 </div>
 <nav id="nav"></nav>
 <div id="sync" class="mute"></div>
@@ -193,7 +193,7 @@ let S={role:'',view:'home',gr:G0,lv:'O',sc:'reg',nm:'',n:'',turn:'',manual:{},re
 try{Object.assign(S,JSON.parse(localStorage.getItem(K))||{})}catch(e){}
 if(!W[S.gr])S.gr=G0;if(!W[S.gr][S.lv])S.lv='O';
 CFG.grades.forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;document.getElementById('gr').append(o)});
-const noA=()=>S.sc==='reg'&&(CFG.key==='kg'||CFG.key==='primary'),hasLv=v=>!!W[S.gr][v]&&!(v==='A'&&noA());
+const noA=()=>S.sc==='reg'&&['kg','primary','lagna3'].includes(CFG.key),hasLv=v=>!!W[S.gr][v]&&!(v==='A'&&noA());
 const fitLv=()=>{if(!hasLv(S.lv)){S.lv='O';S.n=''}for(const o of document.getElementById('lv').options){o.hidden=o.disabled=!hasLv(o.value)}};
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
